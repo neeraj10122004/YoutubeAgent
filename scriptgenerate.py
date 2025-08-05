@@ -5,36 +5,60 @@ import elevenlabs
 import shutil
 from diffusers import DiffusionPipeline
 import torch
+import requests
+import random
 
-# Define the image folder
 image_folder = "images"
 
-# Ensure the images folder exists
+
 if not os.path.exists(image_folder):
     os.makedirs(image_folder)
 
-# Remove existing images
+
 for filename in os.listdir(image_folder):
     file_path = os.path.join(image_folder, filename)
     if os.path.isfile(file_path):
         os.remove(file_path)
 
 
-# Configure API key
+
 genai.configure(api_key="AIzaSyDEWge2PzWvKDCLHkPFhD4xdsvB7GPSqss")
 
-# Define the prompt for story generation
-story_prompt = "Generate a completely original, one-minute story with a clear beginning, middle, and end. Each story should be unique, avoiding clichés and ensuring fresh ideas, characters, and settings. The narrative must be vivid, engaging, and immersive, featuring an intriguing character and a strong central idea. Introduce an unexpected twist, an imaginative setting, or an unusual conflict to keep the story unpredictable. Ensure a satisfying resolution while maintaining originality in every response."
 
-# Generate the story
+subreddit = "technology"
+headers = {"User-Agent": "tech-news-app"}
+url = f"https://www.reddit.com/r/{subreddit}/top.json?t=day&limit=10"
+
+context_of_story = ""
+while True :
+    response = requests.get(url, headers=headers)
+
+    if response.status_code == 200:
+        posts = response.json()["data"]["children"]
+        post = random.choice(posts)["data"]
+        title = post["title"]
+        link = "https://www.reddit.com" + post["permalink"]
+    
+        print(f"\n🎲 Random Trending Tech News from r/{subreddit} 🎲")
+        print(f"- {title} \n")
+        context_of_story = title
+        break
+    else:
+        print(f"Failed to fetch data from r/{subreddit}")
+
+
+
+story_prompt = f"Generate a completely original, one-minute story based on the following context: {context_of_story}. Ensure a clear beginning, middle, and end, with a unique narrative that avoids clichés. The story should be vivid, immersive, and engaging, featuring an intriguing character and a strong central idea. Incorporate an unexpected twist, an imaginative setting, or an unusual conflict to keep the story unpredictable. Ensure a satisfying resolution while maintaining originality. Adapt the tone, style, and elements of the story to align with the given context."
+
+
 model = genai.GenerativeModel("gemini-1.5-flash")
 response = model.generate_content(story_prompt,generation_config={
-        "temperature": 0.7,  # Controls creativity (0 = deterministic, 1 = highly random)
-        "max_output_tokens": 200  # Limits response length
+        "temperature": 0.7,  
+        "max_output_tokens": 200 
     })
 story = response.text
 
-# Define the prompt for background image description
+
 image_prompt = f"""
 Based on the following story, generate a detailed background image description that visually represents its essence. 
 Focus on the setting, atmosphere, and key visual elements that enhance the mood. 

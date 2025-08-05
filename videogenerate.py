@@ -7,7 +7,7 @@ from pydub import AudioSegment
 def get_audio_duration(audio_file):
     """ Returns the duration of an audio file in seconds using pydub """
     audio = AudioSegment.from_file(audio_file)
-    return len(audio) / 1000.0  # Convert to seconds
+    return len(audio) / 1000.0 
 
 def apply_zoom_effect(image, zoom_factor=1.1, steps=10):
     """ Applies a zoom-in effect on an image over multiple frames. """
